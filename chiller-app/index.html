@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#04070d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chiller">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>Relatório de Manutenção – Chiller</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#6b7280;--bd:#dfe3ea;--pri:#1f6feb;--red:#d92d20;--grn:#067647;--redbg:#fee4e2;--grnbg:#d1fadf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151b;--card:#1c212b;--tx:#e8ebf1;--mut:#98a1b3;--bd:#2c3340;--pri:#5b9bff;--red:#ff8a80;--grn:#47cd89;--redbg:#4a1d19;--grnbg:#12372a}}
+:root[data-theme="dark"]{--bg:#12151b;--card:#1c212b;--tx:#e8ebf1;--mut:#98a1b3;--bd:#2c3340;--pri:#5b9bff;--red:#ff8a80;--grn:#47cd89;--redbg:#4a1d19;--grnbg:#12372a}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 56px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--card);border-bottom:1px solid var(--bd);display:flex;gap:8px;align-items:center;padding:10px 12px}
+header b{flex:1;font-size:15px}
+#prog{font-size:13px;color:var(--mut)}
+main{max-width:720px;margin:0 auto;padding:12px}
+details{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:0 12px 10px;margin-bottom:10px}
+summary{font-weight:700;padding:12px 0;cursor:pointer}
+h4{margin:12px 0 0;font-size:14px;color:var(--pri)}
+input,select,textarea,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px;width:100%}
+button{width:auto;cursor:pointer}
+textarea{min-height:90px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{display:block;font-size:12px;color:var(--mut)}
+label input,label select,label textarea{margin-top:3px;font-size:15px;color:var(--tx)}
+.full{grid-column:1/-1}
+.it,.rw{padding:8px 0;border-top:1px solid var(--bd)}
+.tx{font-size:14px}.tx b{color:var(--mut)}
+.seg{display:flex;gap:6px;margin-top:6px}
+.seg button{flex:1;padding:10px}
+.seg .s{background:var(--grnbg);color:var(--grn);border-color:var(--grn);font-weight:700}
+.seg .n{background:var(--redbg);color:var(--red);border-color:var(--red);font-weight:700}
+.it input{margin-top:6px}
+.gr{display:grid;gap:6px;margin-top:5px}
+.gr input{padding:8px;text-align:center}
+.tw{overflow-x:auto;margin-top:6px;max-width:100%}
+.tw table{border-collapse:collapse;width:100%}
+.tw th,.tw td{padding:4px;border:1px solid var(--bd);font-size:12px}
+.tw thead th{color:var(--mut);font-weight:600;min-width:84px;text-align:center;vertical-align:bottom}
+.tw th:first-child{position:sticky;left:0;background:var(--card);z-index:1;white-space:nowrap;text-align:left;min-width:0}
+.tw input{padding:8px 4px;text-align:center;min-width:72px}
+.all{margin:0 0 4px;font-size:13px;padding:7px 10px}
+.pri{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:600}
+.bar{display:flex;gap:8px;margin:4px 0 12px}.bar button{flex:1}
+#out{display:none}#out.on{display:block}
+#out textarea{min-height:260px;font-size:13px}
+.hi{padding:8px 0;border-top:1px solid var(--bd);display:flex;gap:6px;align-items:center}.hi .tx{flex:1}.hi button{padding:8px 10px}
+.hi{flex-wrap:wrap}.hi .mv{flex:1 0 100%;margin-top:2px;font-size:13px;padding:6px}
+[hidden]{display:none!important}
+#pfl{margin:0 0 8px}
+.ic{background:transparent;border:0;padding:6px 8px;line-height:0;width:auto}
+#ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}#ov.on{display:block}
+#dr{position:fixed;top:0;left:0;bottom:0;width:min(290px,84vw);background:var(--card);border-right:1px solid var(--bd);z-index:21;padding:calc(env(safe-area-inset-top,0px) + 14px) 12px 12px;overflow:auto;transform:translateX(-105%);transition:transform .2s}#dr.on{transform:none}
+#dr .dh{display:block;margin:0 0 10px;font-size:13px;color:var(--mut)}
+.mi{display:block;width:100%;text-align:left;margin-bottom:6px}.mi.on{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:600}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
+.vr{display:flex;gap:6px}.vr input{flex:1;margin-top:3px}.vr button{margin-top:3px}
+.big{font-size:20px;font-weight:700;margin-top:10px;word-break:break-word}
+#cv-t tbody tr{cursor:pointer}#cv-t th{font-weight:600;text-align:left}#cv-t td{text-align:right;font-variant-numeric:tabular-nums}#cv-t tr.on th,#cv-t tr.on td{background:var(--grnbg)}
+.ts{max-height:360px;overflow:auto}
+#pt-tb thead th{position:sticky;top:0;background:var(--card);z-index:2}
+#pt-tb tbody tr{cursor:pointer}#pt-tb th{font-weight:600;text-align:left}#pt-tb td{text-align:right;font-variant-numeric:tabular-nums}#pt-tb tr.on th,#pt-tb tr.on td{background:var(--grnbg)}
+#pt-o1,#pt-o2{white-space:pre-line}
+@media print{details::details-content{content-visibility:visible!important;display:block!important}header,#dr,#ov,#v-conv,.all,#out,.bar,#hist,body::before{display:none!important}details{break-inside:avoid}}
+:root{--card:rgba(255,255,255,.56);--solid:#e9f4fb;--bg:#e9f4fb;--tx:#10253a;--mut:#51657a;--bd:rgba(70,120,170,.24);--gbd:rgba(255,255,255,.85);--pri:#0a84ff;--inp:rgba(255,255,255,.62);--hl:rgba(255,255,255,.9);--sh:0 10px 30px rgba(20,90,150,.13);--grnbg:rgba(52,199,89,.2);--redbg:rgba(255,69,58,.16);--g0:linear-gradient(165deg,#d3eeff 0%,#eaf6fb 45%,#dde8ff 100%);--bo:.6;--wf:#1e90ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:rgba(22,38,58,.5);--solid:#13202f;--bg:#08141f;--tx:#e8f1fa;--mut:#9db1c6;--bd:rgba(255,255,255,.12);--gbd:rgba(255,255,255,.15);--pri:#5eb0ff;--inp:rgba(255,255,255,.07);--hl:rgba(255,255,255,.14);--sh:0 10px 30px rgba(0,0,0,.4);--grnbg:rgba(48,209,88,.2);--redbg:rgba(255,105,97,.2);--g0:linear-gradient(165deg,#06111c 0%,#0a1f33 55%,#08182a 100%);--bo:.32;--wf:#4aa8ff}}
+:root[data-theme="dark"]{--card:rgba(22,38,58,.5);--solid:#13202f;--bg:#08141f;--tx:#e8f1fa;--mut:#9db1c6;--bd:rgba(255,255,255,.12);--gbd:rgba(255,255,255,.15);--pri:#5eb0ff;--inp:rgba(255,255,255,.07);--hl:rgba(255,255,255,.14);--sh:0 10px 30px rgba(0,0,0,.4);--grnbg:rgba(48,209,88,.2);--redbg:rgba(255,105,97,.2);--g0:linear-gradient(165deg,#06111c 0%,#0a1f33 55%,#08182a 100%);--bo:.32;--wf:#4aa8ff}
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--g0)}
+#bg .bl{position:absolute;border-radius:50%;filter:blur(46px);opacity:var(--bo);animation:fl 24s ease-in-out infinite alternate;will-change:transform}
+#bg .b1{width:60vmax;height:60vmax;left:-20vmax;top:-18vmax;background:#59c8ff}
+#bg .b2{width:50vmax;height:50vmax;right:-18vmax;top:22%;background:#7d8bff;animation-duration:30s;animation-delay:-8s}
+#bg .b3{width:55vmax;height:55vmax;left:5%;bottom:-25vmax;background:#2fe0d0;animation-duration:27s;animation-delay:-14s}
+@keyframes fl{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(8vmax,6vmax,0) scale(1.12)}100%{transform:translate3d(-6vmax,10vmax,0) scale(.95)}}
+#bg .wv{position:absolute;left:0;bottom:0;width:200%;height:24vh;will-change:transform}
+#bg .wv path{fill:var(--wf)}
+#bg .w1{opacity:.28;animation:wv 22s linear infinite}
+#bg .w2{opacity:.2;height:20vh;animation:wv 30s linear infinite reverse}
+#bg .w3{opacity:.14;height:29vh;animation:wv 40s linear infinite}
+@keyframes wv{to{transform:translate3d(-50%,0,0)}}
+#bg .bb{position:absolute;bottom:-60px;border-radius:50%;background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.85),rgba(255,255,255,.18) 38%,rgba(120,200,255,.12) 62%,rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 0 8px rgba(255,255,255,.35);animation:rise linear infinite;will-change:transform}
+@keyframes rise{0%{transform:translate3d(0,0,0) scale(.8);opacity:0}10%{opacity:1}90%{opacity:.9}100%{transform:translate3d(var(--dx),-115vh,0) scale(1.1);opacity:0}}
+header,body::before{background:var(--card);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
+header{border-bottom:1px solid var(--gbd);box-shadow:inset 0 1px 0 var(--hl),0 6px 24px rgba(0,60,120,.08)}
+header b{font-size:16px;letter-spacing:-.01em}
+details,.card{background:var(--card);-webkit-backdrop-filter:blur(16px) saturate(165%);backdrop-filter:blur(16px) saturate(165%);border:1px solid var(--gbd);border-radius:20px;box-shadow:inset 0 1px 0 var(--hl),var(--sh);padding-left:14px;padding-right:14px}
+details{padding-bottom:12px;margin-bottom:12px}
+summary{padding:14px 0;letter-spacing:-.01em}
+input,select,textarea,button{border-radius:12px;background:var(--inp);border:1px solid var(--bd);transition:transform .12s,background .2s}
+button:active{transform:scale(.97)}
+.pri{background:linear-gradient(135deg,#0a84ff,#2cc4e8);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(10,132,255,.35)}
+.ic{background:transparent;border:0;box-shadow:none}
+#dr{background:var(--card);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border-right:1px solid var(--gbd);border-radius:0 22px 22px 0}
+.mi{border-radius:14px}
+.tw th:first-child,#pt-tb thead th{background:var(--solid)}
+@media (prefers-reduced-motion:reduce){#bg *{animation:none!important}}
+@media print{#bg{display:none!important}:root{--tx:#000;--mut:#444;--card:#fff;--solid:#fff;--bd:#bbb;--gbd:#ccc;--inp:#fff;--hl:transparent;--sh:none}body{background:#fff}*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media screen{
+:root:root:root{color-scheme:dark;--card:rgba(34,34,38,.52);--solid:#141416;--bg:#000;--tx:#f3f3f5;--mut:#9b9ba3;--bd:rgba(255,255,255,.12);--gbd:rgba(255,255,255,.15);--pri:#c9ced8;--inp:rgba(255,255,255,.07);--hl:rgba(255,255,255,.12);--sh:0 10px 30px rgba(0,0,0,.55);--grnbg:rgba(48,209,88,.2);--redbg:rgba(255,105,97,.2);--g0:#040405;--wf:#8d99ad}
+#bg .bl{display:none}
+#bg .w1{opacity:.1}#bg .w2{opacity:.07}#bg .w3{opacity:.05}
+.pri{background:linear-gradient(180deg,#f4f4f6,#b9bcc5);color:#111;border-color:transparent;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.mi.on{color:#111}
+#bg .bb{bottom:auto;width:var(--s);height:var(--s);border:0;border-radius:60% 40% 55% 45%/50% 60% 40% 50%;background:radial-gradient(closest-side,rgba(0,0,0,.6) 58%,rgba(120,150,200,.1) 100%);box-shadow:inset 0 0 5px 1px rgba(205,220,255,.55),inset 0 0 38px 6px rgba(110,140,195,.32),0 0 70px rgba(80,110,170,.16);opacity:.9;animation:dr var(--d) ease-in-out infinite alternate,mo var(--m) ease-in-out infinite}
+}
+@keyframes dr{0%{transform:translate3d(0,0,0) rotate(0deg)}100%{transform:translate3d(var(--x),var(--y),0) rotate(24deg)}}
+@keyframes mo{0%,100%{border-radius:60% 40% 55% 45%/50% 60% 40% 50%}33%{border-radius:42% 58% 38% 62%/58% 42% 60% 40%}66%{border-radius:55% 45% 62% 38%/40% 55% 45% 60%}}
+@media screen{
+:root:root:root{--card:rgba(13,21,35,.84);--solid:#0b1220;--bg:#060b14;--tx:#e6f1ff;--mut:#7f93ad;--bd:rgba(56,189,248,.18);--gbd:rgba(56,189,248,.3);--pri:#22d3ee;--inp:rgba(6,12,24,.9);--hl:rgba(34,211,238,.08);--sh:0 12px 30px rgba(0,0,0,.5);--grn:#34d399;--red:#f87171;--grnbg:rgba(52,211,153,.16);--redbg:rgba(248,113,113,.16);--g0:#060b14}
+#bg{background:linear-gradient(rgba(34,211,238,.05) 1px,transparent 1px) 0 0/38px 38px,linear-gradient(90deg,rgba(34,211,238,.05) 1px,transparent 1px) 0 0/38px 38px,linear-gradient(180deg,rgba(34,211,238,.1),transparent 40%),#060b14}
+.pri{background:linear-gradient(135deg,#06b6d4,#22d3ee);color:#03121a;font-weight:700;box-shadow:0 0 18px rgba(34,211,238,.35)}
+.mi.on{color:#03121a}
+header{border-bottom:1px solid var(--gbd);box-shadow:0 1px 0 rgba(34,211,238,.25),0 8px 30px rgba(0,0,0,.5)}
+header b{font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase}
+header b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399;margin-right:8px;animation:pl 2s ease-in-out infinite}
+@keyframes pl{50%{opacity:.35}}
+#prog{font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--pri);border:1px solid var(--gbd);border-radius:99px;padding:5px 9px}
+details,.card{border-radius:16px;border-left:3px solid var(--pri)}
+details[open]{border-color:var(--gbd);border-left-color:var(--pri);box-shadow:0 0 26px rgba(34,211,238,.12),var(--sh)}
+summary{list-style:none;display:flex;align-items:center;font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.05em;text-transform:uppercase}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;color:var(--pri);font-size:20px}
+details[open]>summary::after{content:"–"}
+h4{font:600 11px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--pri)}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 3px rgba(34,211,238,.18)}
+.tw input,.gr input,.big{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.seg .s{box-shadow:0 0 14px rgba(52,211,153,.25)}.seg .n{box-shadow:0 0 14px rgba(248,113,113,.25)}
+#hero{position:relative;overflow:hidden;margin-bottom:14px;padding:16px;border:1px solid var(--gbd);border-radius:20px;background:linear-gradient(160deg,rgba(34,211,238,.12),rgba(13,21,35,.92) 55%);box-shadow:var(--sh);animation:in .6s both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+#hero::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--pri),transparent);animation:sc 5s ease-in-out infinite alternate}
+@keyframes sc{to{top:calc(100% - 2px)}}
+.hk{display:flex;justify-content:space-between;gap:8px;font:600 10px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+#hc{color:var(--grn)}
+#hh{margin:10px 0 2px;font-size:28px;line-height:1.1;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+#hs{color:var(--mut);font-size:13px;min-height:18px}
+.hr{display:flex;align-items:center;gap:16px;margin-top:14px}
+.rg{position:relative;width:112px;flex:none}
+.rg svg{display:block;width:100%}
+.rg circle{fill:none;stroke-width:8}
+.rg .t{stroke:rgba(255,255,255,.08)}
+.rg .v{stroke:var(--pri);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transform:rotate(-90deg);transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 5px var(--pri));transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)}
+.rn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rn b,.st b{font:700 22px ui-monospace,SFMono-Regular,Menlo,monospace}
+.rn small,.st small,.tl small{font:600 10px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.st{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.st div{display:flex;flex-direction:column;align-items:center;padding:10px 4px;border:1px solid var(--bd);border-radius:12px;background:rgba(255,255,255,.03)}
+.st .g{color:var(--grn)}.st .r{color:var(--red)}
+.md{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.tl{display:grid;gap:5px;width:100%;text-align:left;padding:11px;border-radius:14px;background:rgba(34,211,238,.05)}
+.tl:hover{border-color:var(--pri);box-shadow:0 0 16px rgba(34,211,238,.2)}
+.tl .ti{font:700 11px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--pri)}
+.tl b{font-size:13px;line-height:1.25}
+.tl i{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.tl u{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#34d399)}
+.tk{border-style:dashed}
+}
+@media screen{
+:root:root:root{--bg:#04070d;--card:rgba(10,18,32,.92);--solid:#0a1424;--tx:#e8eef7;--mut:#7d8ea6;--bd:rgba(120,160,210,.14);--gbd:rgba(120,160,210,.22);--pri:#7fb3ff;--inp:rgba(4,9,18,.9);--sh:none;--g0:#04070d}
+#bg{background:linear-gradient(180deg,#0b1a33,#04070d 60%)}
+.pri{background:#1f4f9e;color:#fff;box-shadow:none;border-color:#2a64c0}
+.mi.on{color:#fff;background:#1f4f9e;border-color:#2a64c0}
+header{box-shadow:0 1px 0 var(--gbd)}
+header b::before{content:"\2744\FE0E";width:auto;height:auto;border-radius:0;background:none;box-shadow:none;animation:none;color:var(--pri);font-size:14px;margin-right:8px}
+#prog{color:var(--tx);border-color:var(--bd)}
+details,.card{border-left:1px solid var(--gbd)}
+details[open]{box-shadow:none;border-left-color:var(--pri)}
+summary::after{color:var(--mut)}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 2px rgba(127,179,255,.25)}
+.seg .s,.seg .n{box-shadow:none}
+#hero{background:repeating-linear-gradient(90deg,rgba(127,179,255,.3) 0 1px,transparent 1px 12px) 0 100%/100% 6px no-repeat,linear-gradient(160deg,#0c1a30,#070d18);box-shadow:none;padding-bottom:22px}
+#hero::after{display:none}
+#hero::before{content:"\2744\FE0E";position:absolute;right:-6px;top:-16px;font-size:120px;line-height:1;color:rgba(127,179,255,.07);pointer-events:none}
+#hc{color:var(--mut)}
+#hh{background:none;color:#fff}
+.rg .v{filter:none}
+.tl{background:rgba(127,179,255,.04)}
+.tl:hover{box-shadow:none;border-color:var(--pri)}
+.tl u{background:var(--pri)}
+}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes led{to{--a:360deg}}
+@keyframes sw{to{background-position:-200% 0}}
+@keyframes lg{50%{box-shadow:0 0 18px rgba(52,211,153,.55)}}
+@keyframes lr{50%{box-shadow:0 0 18px rgba(248,113,113,.55)}}
+@keyframes rp{to{transform:translate(-50%,-50%) scale(14);opacity:0}}
+@media screen{
+:root:root:root{--pri:#60a5fa;--card:rgba(11,20,38,.88)}
+#bg{background:radial-gradient(110% 45% at 50% 0,#12346a,transparent 65%),radial-gradient(80% 35% at 100% 100%,#0a2147,transparent 70%),#04070d}
+details,.card{position:relative;background-image:linear-gradient(160deg,rgba(26,48,92,.35),rgba(6,12,24,.3));transition:transform .25s,box-shadow .25s,border-color .25s}
+details:not(#hero)::before,.card::before,#hero::after{content:"";position:absolute;inset:-1px;height:auto;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--a),transparent 0 62%,#2563eb 80%,#93c5fd 92%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:led 7s linear infinite;pointer-events:none;opacity:.6;transition:opacity .3s}
+#hero::after{display:block;opacity:.95}
+#hero{overflow:visible;clip-path:inset(0 round 20px)}
+details[open]:not(#hero)::before{opacity:1}
+details:not(#hero)::after,.card::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(220px circle at var(--mx,50%) var(--my,0),rgba(96,165,250,.14),transparent 65%);opacity:0;transition:opacity .3s;pointer-events:none}
+:is(details,.card) :is(details,.card):not(#hero)::before,:is(details,.card) :is(details,.card):not(#hero)::after{display:none}
+#ck>details:nth-child(2n)::before{animation-delay:-2.5s}#ck>details:nth-child(3n)::before{animation-delay:-5s}
+summary::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;margin-right:10px;background:#35517f;transition:.3s}
+details[open]>summary::before{background:#60a5fa;box-shadow:0 0 9px #60a5fa}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent 0,#60a5fa 25%,transparent 50%) 0 0/200% 100%;animation:sw 3.5s linear infinite}
+button{position:relative;overflow:hidden}
+.ic{overflow:visible}
+.rp{position:absolute;width:20px;height:20px;border-radius:50%;background:rgba(147,197,253,.45);transform:translate(-50%,-50%);animation:rp .6s ease-out forwards;pointer-events:none}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 2px rgba(96,165,250,.3),0 0 16px rgba(96,165,250,.25)}
+.seg .s{box-shadow:0 0 8px rgba(52,211,153,.3);animation:lg 2.4s ease-in-out infinite}
+.seg .n{box-shadow:0 0 8px rgba(248,113,113,.3);animation:lr 2.4s ease-in-out infinite}
+.rg .v{filter:drop-shadow(0 0 6px #3b82f6)}
+.tl.ok{border-color:var(--grn);box-shadow:0 0 14px rgba(52,211,153,.25)}.tl.ok u{background:var(--grn)}.tl.ok .ti{color:var(--grn)}
+main>div:not([hidden]){animation:in .4s both}
+}
+@media screen and (hover:hover){
+details:not(#hero):hover,.card:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(37,99,235,.22)}
+details:not(#hero):hover::before,.card:hover::before,details:not(#hero):hover::after,.card:hover::after{opacity:1}
+button:hover{border-color:var(--pri);box-shadow:0 0 14px rgba(96,165,250,.3)}
+.pri:hover{filter:brightness(1.18);box-shadow:0 0 20px rgba(96,165,250,.5)}
+.tl:hover{transform:translateY(-3px)}
+.mi:hover{transform:translateX(4px)}
+}
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+@media print{details::before,details::after,.card::before,.card::after,header::after{display:none!important}}
+@media screen{#hero{padding:0 14px 20px}#hero:not([open]){padding-bottom:10px}}
+@media (prefers-reduced-motion:reduce){#hero,#hero::after,header b::before{animation:none!important}.rg .v{transition:none}}
+@media print{#hero,#bg{display:none!important}}
+html{-webkit-text-size-adjust:100%}
+*{-webkit-tap-highlight-color:transparent}
+button,summary,select,input,label{touch-action:manipulation}
+input,select,textarea,label input,label select,label textarea,.tw input,.gr input{font-size:16px!important}
+body{overscroll-behavior-y:none}
+#ins{margin:0 0 12px;padding:12px 14px;border:1px solid var(--gbd);border-radius:14px;background:rgba(31,79,158,.2);font-size:13px;line-height:1.5}
+#ins button{margin:8px 8px 0 0}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div><div id="ov"></div><nav id="dr" aria-label="Menu"></nav>
+<header><button class="ic" id="mn" aria-label="Abrir menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><b id="ttl">Relatório – Chiller</b><span id="prog"></span><button id="new">Novo</button></header>
+<main>
+<div id="ins" hidden></div>
+<div id="v-rel">
+<details id="hero" open><summary>Painel do chiller</summary><div class="hk"><span id="hc">● Sistema online</span><span id="hq"></span></div><h1 id="hh">Chiller</h1><div id="hs"></div>
+<div class="hr"><div class="rg"><svg viewBox="0 0 120 120"><circle class="t" cx="60" cy="60" r="52"/><circle class="v" id="rv" cx="60" cy="60" r="52" pathLength="100"/></svg><div class="rn"><b id="rp2">0%</b><small>concluído</small></div></div>
+<div class="st"><div><b class="g" id="ns">0</b><small>SIM</small></div><div><b class="r" id="nn">0</b><small>NÃO</small></div><div><b id="np">0</b><small>Pend.</small></div></div></div>
+<div class="md" id="md"></div></details>
+
+<details><summary>Dados do equipamento</summary><div class="grid" id="hd"></div></details>
+<div id="ck"></div>
+<div id="pp"></div>
+<div id="rd"></div>
+<details><summary>Fechamento</summary><div class="grid" id="ft"></div></details>
+<label id="pfl" hidden>Salvar na pasta<select id="pfs" data-pf="1"></select></label>
+<div class="bar"><button class="pri" id="sv" hidden>Salvar relatório</button><button class="pri" id="gen">Gerar texto do relatório</button></div><div id="sm" class="tx"></div>
+<div id="out"><textarea id="txt" readonly></textarea><div class="bar" style="margin-top:8px"><button class="pri" id="cp">Copiar texto</button></div><div id="msg" class="tx"></div></div>
+</div>
+<div id="v-hist" hidden>
+<div class="card"><b>Relatórios salvos <small id="hn"></small></b><div id="hm" class="tx" style="color:var(--mut);margin:4px 0 10px">O histórico fica disponível quando o artefato é aberto pelo link do Claude.</div><div id="hl"></div></div>
+</div>
+<div id="v-conv" hidden>
+<div class="card">
+<label>Valor<div class="vr"><input id="cv-v" inputmode="decimal" placeholder="Digite a pressão" autocomplete="off"><button id="cv-sg" aria-label="Alternar sinal">+/−</button></div></label>
+<div class="grid" style="margin-top:8px">
+<label>De<select id="cv-a"></select></label>
+<label>Para<select id="cv-b"></select></label>
+<label>Referência da entrada<select id="cv-ra"><option value="g">Manométrica</option><option value="a">Absoluta</option></select></label>
+<label>Referência da saída<select id="cv-rb"><option value="g">Manométrica</option><option value="a">Absoluta</option></select></label>
+</div>
+<div class="bar" style="margin-top:8px"><button id="cv-sw">⇄ Inverter unidades</button></div>
+<div id="cv-r" class="big"></div>
+</div>
+<div class="card"><b>Todas as unidades</b><div class="tx" style="color:var(--mut);margin-top:2px">Toque em uma linha para usá-la como unidade de saída.</div><div class="tw"><table id="cv-t"></table></div></div>
+<div class="card tx"><b>Manométrica ou absoluta?</b><br>Manométrica é a pressão lida no manômetro (psig, bar g), sem contar a atmosfera. Absoluta soma a pressão atmosférica, considerada aqui como 101,325 kPa (nível do mar). Com a mesma referência na entrada e na saída, a conversão é direta. O vácuo aparece como valor negativo na manométrica; use o botão +/− para digitar.</div>
+</div>
+<div id="v-ptf" hidden>
+<div class="card">
+<label>Refrigerante<select id="pt-f"></select></label>
+<div id="pt-d" class="tx" style="margin:6px 0 8px;color:var(--mut)"></div>
+<div class="grid">
+<label>Unidade de pressão<select id="pt-u"><option value="psi">psi</option><option value="bar">bar</option><option value="kgf">kgf/cm²</option><option value="kpa">kPa</option><option value="mpa">MPa</option></select></label>
+<label>Referência<select id="pt-r"><option value="g">Manométrica</option><option value="a">Absoluta</option></select></label>
+</div>
+</div>
+<div class="card"><b>Temperatura → Pressão</b>
+<label>Temperatura de saturação (°C)<div class="vr"><input id="pt-t" inputmode="decimal" placeholder="Ex.: 5" autocomplete="off"><button id="pt-sg" aria-label="Alternar sinal">+/−</button></div></label>
+<div id="pt-o1" class="big"></div></div>
+<div class="card"><b>Pressão → Temperatura</b>
+<label>Pressão em <span id="pt-pu"></span><div class="vr"><input id="pt-p" inputmode="decimal" placeholder="Ex.: 118" autocomplete="off"><button id="pt-sp" aria-label="Alternar sinal">+/−</button></div></label>
+<div id="pt-o2" class="big"></div></div>
+<div class="card"><b>Tabela completa</b><div class="tx" style="color:var(--mut);margin-top:2px">Pressões em <span id="pt-cu"></span>. Toque em uma linha para usar a temperatura. Valores negativos indicam vácuo.</div><div class="tw ts"><table id="pt-tb"></table></div></div>
+<div class="card tx"><b>Como ler</b><br>Em misturas com glide (como a R-407C e, em menor grau, a R-404A) use a pressão de vapor (orvalho) para o superaquecimento no evaporador e a de líquido (bolha) para o sub-resfriamento no condensador. Nos demais fluidos as duas pressões são praticamente iguais. Os valores foram calculados por equações de estado (CoolProp) e servem como referência: confira sempre a tabela do fabricante do equipamento e do fluido.</div>
+</div>
+</main>
+<script>
+if(!window.claude){(function(){var K="chiller-db-v1";function ld(){try{return JSON.parse(localStorage.getItem(K)||"{}")}catch(e){return{}}}function sv(o){localStorage.setItem(K,JSON.stringify(o))}
+function D(p){return{get:async function(){var o=ld();return{exists:p in o,data:function(){return o[p]}}},set:async function(d){var o=ld();o[p]=d;sv(o)},update:async function(d){var o=ld();o[p]=Object.assign(o[p]||{},d);sv(o)},delete:async function(){var o=ld();delete o[p];sv(o)}}}
+function C(pre){var lim=200,dir=1,q={f:"savedAt",orderBy:function(f,d){q.f=f;dir=d==="desc"?-1:1;return q},limit:function(n){lim=n;return q},get:async function(){var o=ld(),a=Object.keys(o).filter(function(k){return k.indexOf(pre+"/")===0}).map(function(k){return o[k]});a.sort(function(x,y){return dir*((x[q.f]||0)-(y[q.f]||0))});return{docs:a.slice(0,lim).map(function(d){return{data:function(){return d}}})}}};return q}
+window.claude={use:async function(n){return n==="user"?{id:async function(){return"local"}}:{doc:D,collection:C}}}})()}
+var KEY="chiller-f-te-17";
+function fresh(){return{h:{cliente:"Tribunal de Justiça",equip:"Chiller",tipo:"Preventiva"},c:{},r:{},n:2,f:{},p:{cond:"ar"},b:{},pasta:"",id:null}}
+var S=fresh();
+try{var x=localStorage.getItem(KEY);if(x)S=JSON.parse(x)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+function $(i){return document.getElementById(i)}
+function G(t,a){return{t:t,i:a.map(function(s){var p=s.split("|");return{n:p[0],x:p[1]}})}}
+var CK=[
+["Condicionadores",[
+G("1 · Gabinete",["1.1|Ruídos e vibrações anormais","1.2|Limpeza externa em boas condições","1.3|Bom estado de conservação da pintura"]),
+G("2 · Compressor",["2.1|Vazamentos de óleo e refrigerante","2.2|Ruído ou vibração anormal","2.3|Amortecedores de vibração dos compressores suportando os esforços","2.4|Nível de óleo do compressor normal","2.5|Coloração do óleo normal","2.6|Atuação dos aquecedores de cárter","2.7|Aquecimento excessivo dos compressores","2.8|Terminais elétricos do compressor em boas condições","2.9|Sistema de redução de capacidade dos compressores operando"]),
+G("3 · Circuito frigorígeno",["3.1|Vazamentos","3.2|Boa estanqueidade e conservação dos registros","3.3|Vibrações e vazamentos em tubos e capilares","3.4|Atuação das válvulas de serviço / solenóides","3.5|Filtro secador desobstruído","3.6|Isolamento das tubulações em bom estado","3.7|Visor de líquido quanto ao fluxo de refrigerante e coloração em condições normais"]),
+G("5 · Evaporador e condensador",["5.1|Aletas em bom estado","5.3|Condensador limpo","5.4|Evaporador limpo"]),
+G("6 · Dispositivos de controle automático",["6.1|Controladores microprocessados parametrizados - funcionamento normal","6.2|Transdutores e sensores - funcionamento normal","6.3|Painéis de comando / controle - funcionamento normal"])]],
+["Quadros elétricos",[G("",["1|Componentes e terminais fixos","2|Temperatura dos componentes normal","3|Cabos e terminais oxidados","4|Botoeiras de comando normais","5|Dispositivos de sinalização e alarme em bom estado","6|Dispositivos de comando em perfeito estado","7|Dispositivos de potência em perfeito estado","8|Verificar funcionamento dos termistores","9|Verificar os relés de sobrecarga / disjuntores","10|Verificar o circuito de intertravamento"])]],
+["Medições (verificação)",[G("",["1|Tensão nos circuitos de força e comando normal","2|Desbalanceamento entre fases"])]],
+["Tubulação hidráulica",[G("",["1|Registros em perfeito estado","2|Vazamento nas gaxetas dos registros","3|Pintura em boas condições","4|Isolamento da tubulação de água gelada em bom estado","5|Pontos de corrosão aparentes"])]],
+["Testes",[G("",["1|Manômetros e termômetros normais","2|Lâmpadas de sinalização em funcionamento"])]]
+];
+var RD=[
+["Pressão",["Evaporação","Condensação","Lubrificação"]],
+["Temperatura (°C)",["Evaporação","Descarga","Linha de líquido","Óleo","Entrada de água gelada","Saída de água gelada","Entrada de água p/ condensação","Saída de água p/ condensação","Superaquecimento","Sub-resfriamento"]],
+["Compressor",["Tensão do motor R-S","Tensão do motor R-T","Tensão do motor S-T","Corrente do motor R","Corrente do motor S","Corrente do motor T","Resist. isolação 1/4 ↔ Terra","Resist. isolação 2/5 ↔ Terra","Resist. isolação 3/6 ↔ Terra"]],
+["Ventilador do condensador",["Corrente R-S","Corrente R-T","Corrente S-T","Tensão R-S","Tensão R-T","Tensão S-T"]]
+];
+var OP={};
+function dk(d){var s=d.querySelector("summary");return d.dataset.dk||(s?s.textContent.trim():"")}
+function rs(){document.querySelectorAll("details").forEach(function(d){if(OP[dk(d)])d.open=true})}
+document.addEventListener("toggle",function(e){var d=e.target;if(d&&d.tagName==="DETAILS")OP[dk(d)]=d.open},true);
+var PT=["Bombas primárias de água gelada","Bombas secundárias de água gelada","Bombas de condensação"];
+var PR=["Tensão R-S","Tensão R-T","Tensão S-T","Corrente R","Corrente S","Corrente T"];
+function pc(){return S.p&&S.p.cond==="agua"?"agua":"ar"}
+function PUMPS(){return PT.slice(0,pc()==="agua"?3:2)}
+function ALL(){return CK}
+function fld(o,k,l,t,full){return '<label class="'+(full?"full":"")+'">'+l+'<input type="'+(t||"text")+'" data-'+o+'="'+k+'" value="'+esc((S[o]||{})[k]||"")+'"></label>'}
+function rh(){
+$("hd").innerHTML=fld("h","nome","Nome do relatório (aparece no histórico)","text",1)+fld("h","cliente","Cliente","text",1)+fld("h","endereco","Endereço","text",1)+fld("h","mes","Mês / Ano","month")
++'<label>Tipo<select data-h="tipo"><option>Preventiva</option><option>Corretiva</option></select></label>'
++fld("h","equip","Equipamento")+fld("h","chiller","Chiller nº")+fld("h","marca","Marca")+fld("h","modelo","Modelo")+fld("h","serie","Nº de série")+fld("h","comp","Compressor")+fld("h","local","Local de instalação","text",1);
+$("hd").querySelector("select").value=S.h.tipo||"Preventiva";
+if(!S.f.data){var d=new Date(),m=d.getMonth()+1,y=d.getDate();S.f.data=d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(y<10?"0":"")+y}
+$("ft").innerHTML='<label class="full">Observações / comentários<textarea data-f="obs">'+esc(S.f.obs||"")+'</textarea></label>'
++fld("f","data","Data da realização dos serviços","date",1)+fld("f","tecnico","Nome do técnico","text",1)+fld("f","resp","Nome do responsável","text",1);rs()}
+function sec(s,si){return '<details><summary>'+s[0]+'</summary><button class="all" data-all="'+si+'">Marcar pendentes como SIM</button>'+s[1].map(function(g){
+return (g.t?'<h4>'+g.t+'</h4>':'')+g.i.map(function(it){var k=si+"_"+it.n,c=S.c[k]||{};
+return '<div class="it"><div class="tx"><b>'+it.n+'</b> '+it.x+'</div><div class="seg"><button data-k="'+k+'" data-v="s" class="'+(c.v==="s"?"s":"")+'">SIM</button><button data-k="'+k+'" data-v="n" class="'+(c.v==="n"?"n":"")+'">NÃO</button></div>'+(c.v==="n"?'<input data-j="'+k+'" placeholder="Justificativa" value="'+esc(c.j||"")+'">':'')+'</div>'}).join("")}).join("")+'</details>'}
+function tbl(cols,n,pre,kf,at,st){var h='<div class="tw"><table><thead><tr><th></th>'+cols.map(function(l){return '<th>'+l+'</th>'}).join("")+'</tr></thead><tbody>';
+for(var c=0;c<n;c++){h+='<tr><th>'+pre+(c+1)+'</th>'+cols.map(function(l,li){var k=kf(li),v=st[k]||[];return '<td><input inputmode="decimal" data-'+at+'="'+k+'" data-c="'+c+'" value="'+esc(v[c]||"")+'"></td>'}).join("")+'</tr>'}
+return h+'</tbody></table></div>'}
+function pm(ci){return '<details><summary>Medições – '+PT[ci]+'</summary>'+tbl(PR,3,"Motor ",function(li){return ci+"_"+li},"b",S.b)+'</details>'}
+function rp(){var h='<details><summary>Bombas de água gelada</summary><label>Tipo de condensação da CAG<select data-p="cond"><option value="ar"'+(pc()==="ar"?" selected":"")+'>Condensação a ar</option><option value="agua"'+(pc()==="agua"?" selected":"")+'>Condensação a água</option></select></label></details>';
+PUMPS().forEach(function(s,i){h+=pm(i)});$("pp").innerHTML=h}
+function rk(){S.p=S.p||{};S.b=S.b||{};$("ck").innerHTML='<details data-dk="ck"'+(OP.ck===false?"":" open")+'><summary>Checklist de manutenção <small id="ckn"></small></summary>'+CK.map(sec).join("")+'</details>';rp();prog();rs()}
+function rr(){
+$("rd").innerHTML='<details><summary>Medições por circuito</summary><label>Quantidade de circuitos<select data-n="1">'+[1,2,3,4].map(function(n){return '<option'+(n===S.n?" selected":"")+'>'+n+'</option>'}).join("")+'</select></label><label>Quantidade de ventiladores por circuito<select data-nv="1">'+[2,3,4,5,6,7,8,9,10,11,12].map(function(n){return '<option'+(n===nv()?" selected":"")+'>'+n+'</option>'}).join("")+'</select></label></details>'
++[0,1,2,3].slice(0,S.n).map(function(c){var h='<details><summary>Circuito '+(c+1)+'</summary>';
+RD.forEach(function(g,gi){h+='<h4>'+g[0]+'</h4>';
+if(gi===3){var fl=[];for(var f=0;f<nv();f++)fl.push("Ventilador "+(f+1));h+=tb2(g[1],fl,function(ri,li){return fk(gi,li,ri)},c,"r",S.r)}
+else h+=tb2(g[1],["CIR. 0"+(c+1)],function(ri,li){return gi+"_"+li},c,"r",S.r)});
+return h+'</details>'}).join("");rs()}
+function tb2(cols,rows,kf,c,at,st){var h='<div class="tw"><table><thead><tr><th></th>'+cols.map(function(l){return '<th>'+l+'</th>'}).join("")+'</tr></thead><tbody>';
+rows.forEach(function(rl,ri){h+='<tr><th>'+rl+'</th>'+cols.map(function(l,li){var k=kf(ri,li),v=st[k]||[];return '<td><input inputmode="decimal" data-'+at+'="'+k+'" data-c="'+c+'" value="'+esc(v[c]||"")+'"></td>'}).join("")+'</tr>'});
+return h+'</tbody></table></div>'}
+function nv(){return S.nv>=2&&S.nv<=12?S.nv:2}
+function fk(gi,li,f){return gi+"_"+li+(f?"_v"+f:"")}
+function rrow(k,l){var v=S.r[k]||[],ins="";for(var c=0;c<S.n;c++)ins+='<input inputmode="decimal" data-r="'+k+'" data-c="'+c+'" placeholder="CIR. 0'+(c+1)+'" value="'+esc(v[c]||"")+'">';return '<div class="rw"><div class="tx">'+l+'</div><div class="gr" style="grid-template-columns:repeat('+S.n+',1fr)">'+ins+'</div></div>'}
+function prog(){var t=0,a=0;ALL().forEach(function(s,si){s[1].forEach(function(g){g.i.forEach(function(it){t++;var c=S.c[si+"_"+it.n];if(c&&c.v)a++})})});$("prog").textContent=a+"/"+t+" itens"}
+function br(d){var p=(d||"").split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:""}
+function build(){var h=S.h,f=S.f,L=["RELATÓRIO DE MANUTENÇÃO – CHILLER (F-TE-17)","Cliente: "+(h.cliente||""),"Endereço: "+(h.endereco||""),"Mês/Ano: "+(h.mes?h.mes.split("-").reverse().join("/"):""),"Tipo: "+(h.tipo||""),"",
+"DADOS DO EQUIPAMENTO","Equipamento: "+(h.equip||"")+" "+(h.chiller||""),"Marca: "+(h.marca||""),"Modelo: "+(h.modelo||""),"Nº de série: "+(h.serie||""),"Compressor: "+(h.comp||""),"Local: "+(h.local||"")];
+ALL().forEach(function(s,si){L.push("","== "+s[0].toUpperCase()+" ==");s[1].forEach(function(g){if(g.t)L.push("-- "+g.t);g.i.forEach(function(it){var c=S.c[si+"_"+it.n]||{};L.push(it.n+" "+it.x+": "+(c.v==="s"?"SIM":c.v==="n"?"NÃO"+(c.j?" ("+c.j+")":""):"—"))})})});
+L.push("","== MEDIÇÕES ==");
+RD.forEach(function(g,gi){L.push("-- "+g[0]);var fans=gi===3?nv():1;for(var f=0;f<fans;f++)g[1].forEach(function(l,li){var v=S.r[fk(gi,li,f)]||[],p=[];for(var c=0;c<S.n;c++)if(v[c])p.push("CIR."+(c+1)+"="+v[c]);if(p.length)L.push((gi===3?"Vent. "+(f+1)+" – ":"")+l+": "+p.join(" | "))})});
+L.push("","== MEDIÇÕES DAS BOMBAS ==","Tipo de condensação: "+(pc()==="agua"?"A água":"A ar"));
+PUMPS().forEach(function(s,ci){L.push("-- "+PT[ci]);PR.forEach(function(l,li){var v=(S.b||{})[ci+"_"+li]||[],p=[];for(var c=0;c<3;c++)if(v[c])p.push("M"+(c+1)+"="+v[c]);if(p.length)L.push(l+": "+p.join(" | "))})});
+L.push("","OBSERVAÇÕES: "+(f.obs||""),"Data: "+br(f.data),"Técnico: "+(f.tecnico||""),"Responsável: "+(f.resp||""));return L.join("\n")}
+document.addEventListener("input",function(e){var d=e.target.dataset;
+if(d.h)S.h[d.h]=e.target.value;
+else if(d.f)S.f[d.f]=e.target.value;
+else if(d.j){S.c[d.j].j=e.target.value}
+else if(d.r){var a=S.r[d.r]=S.r[d.r]||[];a[+d.c]=e.target.value}
+else if(d.n){S.n=+e.target.value;rr()}
+else if(d.nv){S.nv=+e.target.value;rr()}
+else if(d.pf){S.pasta=e.target.value}
+else if(d.mv){if(e.target.value!=="__")moveRep(d.mv,e.target.value)}
+else if(d.b){var ab=S.b[d.b]=S.b[d.b]||[];ab[+d.c]=e.target.value}
+else if(d.p){S.p[d.p]=e.target.value;rk()}
+save()});
+document.body.addEventListener("click",function(e){var b=e.target,d=b.dataset;
+if(d.k){var c=S.c[d.k]=S.c[d.k]||{};c.v=c.v===d.v?"":d.v;save();rk()}
+else if(d.all!==undefined){ALL()[d.all][1].forEach(function(g){g.i.forEach(function(it){var k=d.all+"_"+it.n,c=S.c[k]=S.c[k]||{};if(!c.v)c.v="s"})});save();rk()}
+else if(b.id==="new"){if(b.dataset.arm){S=fresh();try{localStorage.removeItem(KEY)}catch(x){}b.textContent="Novo";b.dataset.arm="";$("out").className="";rh();rk();rr();upd();rf()}else{b.dataset.arm="1";b.textContent="Apagar tudo?"}}
+else if(d.open){openRep(d.open)}
+else if(d.hdel){if(b.dataset.arm){DB.doc(P+"/"+d.hdel).delete().then(function(){if(S.id===d.hdel){S.id=null;save();upd()}loadHist()})}else{b.dataset.arm="1";b.textContent="Confirmar?"}}
+else if(b.id==="sv"){saveRep()}
+else if(b.id==="addf"){addFold()}
+else if(d.fdel){delFold(b)}
+else if(b.id==="gen"){$("txt").value=build();$("out").className="on";$("msg").textContent="";$("out").scrollIntoView()}
+else if(b.id==="cp"){var t=$("txt");t.select();var ok=false;try{ok=document.execCommand("copy")}catch(x){}
+try{if(navigator.clipboard){navigator.clipboard.writeText(t.value);ok=true}}catch(x){}
+$("msg").textContent=ok?"Texto copiado.":"Não consegui copiar sozinho: o texto está selecionado, use Copiar do celular."}});
+var DB=null,P="";
+function upd(){$("sv").textContent=S.id?"Atualizar relatório salvo":"Salvar relatório"}
+function nm(m){$("sm").textContent=m}
+var RL=[],FOLD=[];
+function hmsg(m){var e=$("hm");if(e)e.textContent=m}
+function fl(){return FOLD.slice().sort(function(a,b){return a.localeCompare(b,"pt-BR")})}
+function rf(){var s=$("pfs");if(!s)return;var fs=fl();if(S.pasta&&fs.indexOf(S.pasta)<0)fs.push(S.pasta);
+s.innerHTML='<option value="">Sem pasta</option>'+fs.map(function(f){return '<option value="'+esc(f)+'"'+(S.pasta===f?" selected":"")+'>📁 '+esc(f)+'</option>'}).join("")}
+function mvo(cur){return '<option value="__">Mover para…</option>'+(cur?'<option value="">Sem pasta</option>':'')+fl().filter(function(f){return f!==cur}).map(function(f){return '<option value="'+esc(f)+'">📁 '+esc(f)+'</option>'}).join("")}
+function hi(d){return '<div class="hi"><div class="tx"><b>'+esc(d.nome||((d.equip||"Chiller")+" "+(d.chiller||"")))+'</b> · '+esc(d.cliente||"")+'<br><small>'+esc(br(d.data)+" · "+(d.tipo||"")+(d.local?" · "+d.local:""))+'</small></div><button data-open="'+esc(d.rid)+'">Abrir</button><button data-hdel="'+esc(d.rid)+'">Excluir</button><select class="mv" data-mv="'+esc(d.rid)+'" aria-label="Mover para pasta">'+mvo(d.pasta||"")+'</select></div>'}
+function rhl(){var fs=fl(),by={};RL.forEach(function(d){var p=d.pasta||"";(by[p]=by[p]||[]).push(d)});
+var h='<div class="grid" style="grid-template-columns:1fr auto;margin-bottom:8px"><input id="nf" placeholder="Nome da nova pasta"><button id="addf">Criar pasta</button></div>';
+fs.forEach(function(f){var it=by[f]||[];h+='<details data-dk="f:'+esc(f)+'"><summary>📁 '+esc(f)+' <small>('+it.length+')</small></summary>'+(it.length?it.map(hi).join(""):'<div class="tx">Pasta vazia.</div>')+'<div class="bar"><button data-fdel="'+esc(f)+'">Excluir pasta</button></div></details>'});
+var lo=by[""]||[];h+=(fs.length&&lo.length?'<h4>Sem pasta</h4>':'')+lo.map(hi).join("");
+if(!RL.length)h+='<div class="tx">Nenhum relatório salvo ainda.</div>';
+$("hl").innerHTML=h}
+async function loadHist(){try{var q=await DB.collection(P).orderBy("savedAt","desc").limit(200).get();
+var rl=[],fs=[];q.docs.forEach(function(s){var d=s.data();if(d.rid==="_pastas"){try{fs=JSON.parse(d.lista||"[]")}catch(e){}}else rl.push(d)});
+FOLD=fs;rl.forEach(function(d){if(d.pasta&&FOLD.indexOf(d.pasta)<0)FOLD.push(d.pasta)});RL=rl;
+$("hn").textContent="("+rl.length+")";rhl();rf();rs()}catch(e){$("hl").textContent="Não consegui carregar o histórico."}}
+async function saveFold(){try{await DB.doc(P+"/_pastas").set({rid:"_pastas",savedAt:9e15,lista:JSON.stringify(FOLD)})}catch(e){hmsg("Não consegui salvar a pasta.")}}
+async function setPasta(id,p){var r=DB.doc(P+"/"+id),s=await r.get();if(!s.exists)throw new Error("nao existe");var j=JSON.parse(s.data().json);j.pasta=p;await r.update({pasta:p,json:JSON.stringify(j)})}
+async function moveRep(id,p){try{await setPasta(id,p);if(S.id===id){S.pasta=p;save();rf()}hmsg(p?"Relatório movido para a pasta "+p+".":"Relatório movido para Sem pasta.");loadHist()}catch(e){hmsg("Não consegui mover o relatório. Tente de novo.")}}
+async function addFold(){var n=($("nf").value||"").trim();if(!n||!DB)return;if(FOLD.indexOf(n)>=0){hmsg("Essa pasta já existe.");return}FOLD.push(n);await saveFold();hmsg("Pasta criada.");loadHist()}
+async function delFold(b){var f=b.dataset.fdel;if(!b.dataset.arm){b.dataset.arm="1";b.textContent="Confirmar? Relatórios vão para Sem pasta";return}
+try{for(var i=0;i<RL.length;i++)if(RL[i].pasta===f)await setPasta(RL[i].rid,"");FOLD=FOLD.filter(function(x){return x!==f});await saveFold();if(S.pasta===f){S.pasta="";save()}loadHist()}catch(e){hmsg("Não consegui excluir a pasta.")}}
+async function saveRep(){if(!DB)return;var h=S.h,f=S.f;if(!S.id)S.id="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+try{await DB.doc(P+"/"+S.id).set({rid:S.id,nome:h.nome||"",pasta:S.pasta||"",savedAt:Date.now(),cliente:h.cliente||"",equip:h.equip||"",chiller:h.chiller||"",tipo:h.tipo||"",local:h.local||"",data:f.data||"",json:JSON.stringify(S)});save();upd();nm("Relatório salvo no histórico.");loadHist()}catch(e){nm("Não consegui salvar. Tente de novo.")}}
+async function openRep(id){try{var s=await DB.doc(P+"/"+id).get();if(!s.exists)return;S=JSON.parse(s.data().json);S.id=id;save();rh();rk();rr();upd();rf();nm("Relatório aberto. Edite e toque em Atualizar.");go("rel")}catch(e){nm("Não consegui abrir este relatório.")}}
+(async function(){try{if(!window.claude)return;var u=await claude.use("user"),d=await claude.use("db");var id=u?await u.id():null;if(d&&id){DB=d;P="data/users/"+id;$("hm").textContent="";$("sv").hidden=false;$("pfl").hidden=false;loadHist()}}catch(e){}})();
+upd();
+rh();rk();rr();
+var VW=[["rel","📋 Relatório de manutenção","Relatório – Chiller"],["conv","🔄 Conversor de pressões","🔄 Conversor de pressões"],["ptf","🌡️ Tabela P × T – Refrigerantes","🌡️ Tabela P × T"]];
+var CURV="rel";
+VW.push(["hist","📁 Relatórios salvos","Relatórios salvos"]);
+function dro(o){$("dr").className=o?"on":"";$("ov").className=o?"on":""}
+function go(v){CURV=v;VW.forEach(function(w){$("v-"+w[0]).hidden=w[0]!==v;if(w[0]===v)$("ttl").textContent=w[2]});
+$("prog").hidden=v!=="rel";$("new").hidden=v!=="rel";
+$("dr").innerHTML='<b class="dh">Áreas do artefato</b>'+VW.map(function(w){return '<button class="mi'+(w[0]===v?" on":"")+'" data-go="'+w[0]+'">'+w[1]+'</button>'}).join("");
+dro(0);window.scrollTo(0,0)}
+document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;
+if(t.closest("#mn")){go(CURV);dro(1);return}
+if(t===$("ov")){dro(0);return}
+var g=t.closest("[data-go]");if(g){go(g.dataset.go);return}
+if(t.closest("#cv-sg")){var s=$("cv-v").value.trim();$("cv-v").value=s.charAt(0)==="-"?s.slice(1):"-"+s;cv();return}
+if(t.closest("#cv-sw")){var a=$("cv-a").value;$("cv-a").value=$("cv-b").value;$("cv-b").value=a;cv();return}
+var tr=t.closest("#cv-t tr");if(tr){$("cv-b").value=tr.dataset.u;cv()}});
+document.addEventListener("input",function(e){if(e.target.closest&&e.target.closest("#v-conv"))cv()});
+var UN=[["bar","bar","bar",1e5],["psi","psi","psi (lbf/pol²)",6894.757293168],["kpa","kPa","kPa (quilopascal)",1000],["mpa","MPa","MPa (megapascal)",1e6],["kgf","kgf/cm²","kgf/cm²",98066.5],["atm","atm","atm (atmosfera)",101325],["mbar","mbar","mbar (milibar)",100],["pa","Pa","Pa (pascal)",1],["mmhg","mmHg","mmHg",133.322368421],["inhg","inHg","inHg (pol. de mercúrio)",3386.38864],["mca","mca","mca (metro de coluna d’água)",9806.65],["mmca","mmca","mmca (mm de coluna d’água)",9.80665],["inh2o","pol. c.a.","pol. c.a. (inH₂O)",249.082],["micron","µmHg","mícron (µmHg, vácuo)",0.133322368421]];
+var UF={},US={};UN.forEach(function(u){UF[u[0]]=u[3];US[u[0]]=u[1]});
+function pv(s){s=(s||"").replace(",",".").trim();if(s===""||s==="-"||s==="+")return null;var n=Number(s);return isFinite(n)?n:null}
+function fm(n){if(n===0)return "0";var a=Math.abs(n);if(a>=1e9||a<1e-4)return n.toExponential(4).replace(".",",").replace("e+","e");return n.toLocaleString("pt-BR",{maximumSignificantDigits:8})}
+function conv(v,a,ra,b,rb){var p=v*UF[a];if(ra==="g")p+=101325;if(rb==="g")p-=101325;return p/UF[b]}
+function cv(){var v=pv($("cv-v").value),a=$("cv-a").value,b=$("cv-b").value,ra=$("cv-ra").value,rb=$("cv-rb").value;
+if(v===null){$("cv-r").textContent="Digite um valor";$("cv-t").innerHTML="";return}
+$("cv-r").textContent=fm(v)+" "+US[a]+" = "+fm(conv(v,a,ra,b,rb))+" "+US[b];
+$("cv-t").innerHTML="<tbody>"+UN.map(function(u){return '<tr data-u="'+u[0]+'"'+(u[0]===b?' class="on"':'')+'><th>'+u[2]+'</th><td>'+fm(conv(v,a,ra,u[0],rb))+'</td></tr>'}).join("")+"</tbody>"}
+(function(){var o=UN.map(function(u){return '<option value="'+u[0]+'">'+u[2]+'</option>'}).join("");$("cv-a").innerHTML=o;$("cv-b").innerHTML=o;$("cv-a").value="bar";$("cv-b").value="psi";cv();go("rel")})();
+var RF={"R22":{"n":"R-22","d":"HCFC puro","c":"A1","t0":-50,"v":[64.53,67.92,71.45,75.12,78.94,82.92,87.05,91.34,95.8,100.43,105.23,110.21,115.38,120.73,126.28,132.03,137.97,144.13,150.5,157.08,163.89,170.92,178.19,185.69,193.44,201.43,209.68,218.19,226.96,236.0,245.31,254.91,264.79,274.96,285.43,296.2,307.28,318.67,330.38,342.42,354.79,367.49,380.54,393.94,407.69,421.8,436.28,451.13,466.36,481.98,497.99,514.39,531.2,548.42,566.05,584.11,602.59,621.51,640.88,660.68,680.95,701.67,722.86,744.53,766.68,789.31,812.44,836.07,860.2,884.85,910.02,935.72,961.95,988.72,1016.04,1043.92,1072.36,1101.36,1130.95,1161.12,1191.88,1223.23,1255.2,1287.77,1320.97,1354.79,1389.25,1424.35,1460.1,1496.51,1533.58,1571.33,1609.76,1648.87,1688.69,1729.21,1770.45,1812.4,1855.09,1898.52,1942.69,1987.62,2033.31,2079.78,2127.03,2175.07,2223.91,2273.57,2324.04,2375.34,2427.49,2480.48,2534.33,2589.05,2644.66,2701.15,2758.55,2816.86,2876.1,2936.27,2997.4]},"R134a":{"n":"R-134a","d":"HFC puro","c":"A1","t0":-40,"v":[51.21,53.95,56.82,59.8,62.91,66.14,69.51,73.02,76.66,80.44,84.38,88.46,92.7,97.1,101.67,106.4,111.3,116.39,121.65,127.1,132.73,138.57,144.6,150.84,157.28,163.94,170.82,177.92,185.24,192.8,200.6,208.64,216.93,225.48,234.28,243.34,252.68,262.28,272.17,282.34,292.8,303.56,314.62,325.98,337.66,349.66,361.98,374.63,387.61,400.94,414.61,428.63,443.01,457.76,472.88,488.37,504.25,520.52,537.18,554.24,571.71,589.59,607.89,626.62,645.78,665.38,685.43,705.92,726.88,748.3,770.2,792.57,815.43,838.78,862.63,886.98,911.85,937.24,963.15,989.6,1016.59,1044.13,1072.23,1100.89,1130.12,1159.92,1190.32,1221.31,1252.89,1285.09,1317.91,1351.34,1385.42,1420.13,1455.49,1491.51,1528.2,1565.56,1603.61,1642.35,1681.78,1721.93,1762.8,1804.4,1846.74,1889.82,1933.66,1978.28,2023.67,2069.85,2116.83,2164.62,2213.23,2262.68,2312.97,2364.12,2416.14,2469.05,2522.85,2577.56,2633.2]},"R410A":{"n":"R-410A","d":"mistura R-32/R-125, quase azeotrópica","c":"A1","t0":-50,"v":[108.55,114.1,119.88,125.88,132.12,138.6,145.33,152.31,159.55,167.06,174.85,182.92,191.27,199.92,208.88,218.14,227.72,237.62,247.86,258.43,269.35,280.62,292.26,304.26,316.65,329.41,342.57,356.13,370.1,384.49,399.3,414.55,430.24,446.38,462.98,480.04,497.58,515.61,534.12,553.14,572.68,592.73,613.31,634.42,656.09,678.31,701.1,724.46,748.4,772.94,798.08,823.84,850.21,877.22,904.87,933.18,962.14,991.78,1022.09,1053.11,1084.82,1117.24,1150.39,1184.28,1218.91,1254.29,1290.44,1327.37,1365.08,1403.6,1442.93,1483.08,1524.06,1565.89,1608.58,1652.14,1696.58,1741.91,1788.15,1835.31,1883.41,1932.45,1982.45,2033.42,2085.37,2138.33,2192.3,2247.3,2303.34,2360.44,2418.61,2477.87,2538.24,2599.72,2662.35,2726.13,2791.08,2857.23,2924.58,2993.16,3062.99,3134.09,3206.48,3280.18,3355.21,3431.6,3509.37,3588.56,3669.17,3751.25,3834.83,3919.93,4006.59,4094.86,4184.76,4276.35]},"R404A":{"n":"R-404A","d":"mistura R-125/R-143a/R-134a, quase azeotrópica","c":"A1","t0":-50,"v":[81.01,85.19,89.54,94.07,98.77,103.65,108.72,113.99,119.45,125.11,130.98,137.06,143.36,149.89,156.64,163.62,170.84,178.31,186.03,194.0,202.23,210.73,219.51,228.56,237.89,247.51,257.43,267.65,278.18,289.02,300.18,311.67,323.48,335.64,348.14,360.99,374.2,387.77,401.71,416.03,430.73,445.82,461.31,477.2,493.49,510.21,527.35,544.92,562.92,581.37,600.27,619.63,639.46,659.75,680.53,701.8,723.56,745.82,768.59,791.88,815.69,840.03,864.92,890.35,916.34,942.89,970.02,997.72,1026.02,1054.9,1084.4,1114.5,1145.23,1176.59,1208.59,1241.23,1274.54,1308.5,1343.15,1378.47,1414.49,1451.21,1488.65,1526.8,1565.69,1605.32,1645.7,1686.84,1728.76,1771.46,1814.95,1859.25,1904.36,1950.31,1997.09,2044.73,2093.23,2142.61,2192.88,2244.05,2296.15,2349.17,2403.15,2458.09,2514.01,2570.93,2628.87,2687.85,2747.88,2809.0,2871.22],"l":[84.24,88.52,92.97,97.6,102.41,107.4,112.58,117.95,123.53,129.3,135.29,141.49,147.91,154.55,161.42,168.53,175.88,183.47,191.32,199.42,207.78,216.41,225.32,234.5,243.97,253.73,263.79,274.15,284.82,295.8,307.1,318.73,330.7,343.0,355.64,368.64,382.0,395.72,409.81,424.27,439.12,454.36,470.0,486.04,502.49,519.36,536.65,554.37,572.53,591.13,610.18,629.69,649.67,670.11,691.04,712.45,734.36,756.77,779.69,803.12,827.08,851.57,876.59,902.17,928.29,954.98,982.24,1010.08,1038.51,1067.53,1097.15,1127.38,1158.23,1189.71,1221.82,1254.58,1287.99,1322.07,1356.81,1392.24,1428.36,1465.17,1502.69,1540.93,1579.9,1619.61,1660.06,1701.27,1743.24,1786.0,1829.54,1873.89,1919.04,1965.02,2011.82,2059.48,2107.99,2157.37,2207.64,2258.8,2310.87,2363.86,2417.8,2472.68,2528.54,2585.38,2643.22,2702.08,2761.99,2822.95,2885.0]},"R407C":{"n":"R-407C","d":"mistura R-32/R-125/R-134a, zeotrópica (glide ~5 K)","c":"A1","t0":-50,"v":[50.22,53.11,56.14,59.3,62.61,66.06,69.66,73.42,77.34,81.42,85.67,90.1,94.71,99.51,104.49,109.67,115.05,120.64,126.44,132.46,138.7,145.17,151.88,158.83,166.02,173.47,181.18,189.15,197.39,205.91,214.71,223.81,233.2,242.89,252.9,263.22,273.86,284.83,296.14,307.8,319.8,332.16,344.89,357.99,371.47,385.34,399.6,414.26,429.33,444.81,460.72,477.07,493.85,511.08,528.76,546.91,565.52,584.62,604.21,624.28,644.87,665.96,687.58,709.73,732.41,755.64,779.42,803.77,828.69,854.2,880.29,906.98,934.29,962.21,990.76,1019.95,1049.78,1080.28,1111.44,1143.28,1175.8,1209.02,1242.95,1277.6,1312.98,1349.1,1385.97,1423.6,1462.01,1501.2,1541.19,1581.98,1623.6,1666.05,1709.35,1753.5,1798.53,1844.44,1891.25,1938.97,1987.62,2037.21,2087.76,2139.28,2191.79,2245.31,2299.84,2355.42,2412.06,2469.77,2528.58,2588.5,2649.57,2711.8,2775.22,2839.84,2905.71,2972.84,3041.28,3111.04,3182.18],"l":[73.83,77.69,81.72,85.91,90.27,94.8,99.51,104.41,109.5,114.77,120.25,125.93,131.82,137.93,144.25,150.8,157.59,164.6,171.86,179.37,187.13,195.15,203.43,211.98,220.81,229.93,239.33,249.02,259.02,269.32,279.94,290.87,302.13,313.72,325.65,337.93,350.55,363.54,376.88,390.6,404.7,419.18,434.05,449.31,464.98,481.07,497.57,514.49,531.85,549.65,567.89,586.59,605.74,625.36,645.46,666.04,687.11,708.67,730.74,753.32,776.41,800.04,824.19,848.89,874.13,899.93,926.3,953.24,980.75,1008.85,1037.55,1066.85,1096.76,1127.29,1158.45,1190.24,1222.67,1255.75,1289.49,1323.9,1358.99,1394.76,1431.22,1468.38,1506.25,1544.84,1584.16,1624.21,1665.01,1706.55,1748.86,1791.95,1835.81,1880.46,1925.9,1972.16,2019.23,2067.13,2115.86,2165.44,2215.88,2267.18,2319.35,2372.41,2426.37,2481.22,2537.0,2593.7,2651.33,2709.91,2769.45,2829.95,2891.43,2953.9,3017.37,3081.84,3147.33,3213.85,3281.41,3350.02,3419.67]},"R507A":{"n":"R-507A","d":"mistura R-125/R-143a, azeotrópica","c":"A1","t0":-50,"v":[86.37,90.76,95.32,100.06,104.99,110.1,115.4,120.91,126.61,132.53,138.66,145.0,151.57,158.37,165.4,172.68,180.19,187.96,195.99,204.28,212.83,221.66,230.77,240.16,249.84,259.82,270.1,280.69,291.6,302.83,314.38,326.27,338.49,351.06,363.99,377.27,390.91,404.93,419.33,434.11,449.28,464.85,480.82,497.2,514.0,531.23,548.89,566.98,585.52,604.52,623.97,643.89,664.28,685.16,706.52,728.38,750.74,773.61,797.0,820.91,845.36,870.35,895.89,921.99,948.64,975.88,1003.69,1032.09,1061.08,1090.69,1120.9,1151.74,1183.2,1215.31,1248.07,1281.48,1315.55,1350.3,1385.74,1421.87,1458.7,1496.24,1534.51,1573.51,1613.25,1653.74,1695.0,1737.03,1779.84,1823.45,1867.87,1913.11,1959.18,2006.09,2053.86,2102.5,2152.02,2202.44,2253.77,2306.03,2359.22,2413.37,2468.5,2524.62,2581.75,2639.91,2699.12,2759.4,2820.78,2883.27,2946.92]},"R32":{"n":"R-32","d":"HFC puro","c":"A2L","t0":-50,"v":[110.14,115.77,121.63,127.72,134.05,140.62,147.45,154.53,161.88,169.51,177.41,185.6,194.09,202.87,211.97,221.38,231.11,241.18,251.59,262.34,273.44,284.91,296.75,308.96,321.57,334.56,347.96,361.77,376.0,390.66,405.75,421.29,437.28,453.74,470.67,488.07,505.97,524.37,543.27,562.69,582.63,603.11,624.14,645.72,667.86,690.58,713.88,737.77,762.26,787.37,813.1,839.46,866.47,894.13,922.45,951.45,981.13,1011.5,1042.58,1074.38,1106.91,1140.17,1174.18,1208.95,1244.49,1280.81,1317.93,1355.85,1394.59,1434.16,1474.57,1515.82,1557.95,1600.95,1644.83,1689.62,1735.32,1781.95,1829.51,1878.03,1927.51,1977.96,2029.41,2081.86,2135.33,2189.83,2245.38,2301.99,2359.67,2418.44,2478.31,2539.31,2601.43,2664.71,2729.16,2794.78,2861.61,2929.65,2998.92,3069.44,3141.23,3214.31,3288.7,3364.4,3441.46,3519.88,3599.68,3680.9,3763.55,3847.65,3933.23,4020.32,4108.94,4199.11,4290.88,4384.27]},"R125":{"n":"R-125","d":"HFC puro","c":"A1","t0":-50,"v":[92.16,96.87,101.77,106.85,112.14,117.63,123.32,129.23,135.36,141.72,148.3,155.12,162.18,169.49,177.05,184.87,192.95,201.31,209.94,218.85,228.06,237.55,247.35,257.46,267.87,278.61,289.68,301.07,312.81,324.89,337.33,350.12,363.28,376.81,390.72,405.01,419.7,434.79,450.28,466.19,482.52,499.27,516.46,534.09,552.18,570.72,589.72,609.19,629.15,649.59,670.52,691.96,713.9,736.37,759.35,782.88,806.94,831.55,856.72,882.45,908.75,935.64,963.12,991.2,1019.88,1049.18,1079.1,1109.65,1140.85,1172.69,1205.2,1238.37,1272.22,1306.75,1341.99,1377.92,1414.58,1451.95,1490.06,1528.92,1568.53,1608.91,1650.06,1691.99,1734.72,1778.27,1822.63,1867.82,1913.85,1960.74,2008.49,2057.13,2106.66,2157.09,2208.45,2260.74,2313.98,2368.19,2423.39,2479.58,2536.8,2595.05,2654.37,2714.76,2776.27,2838.91,2902.71,2967.71,3033.94,3101.45,3170.28]},"R290":{"n":"R-290 (propano)","d":"hidrocarboneto puro","c":"A3","t0":-50,"v":[70.57,74.0,77.56,81.25,85.08,89.05,93.16,97.42,101.83,106.4,111.12,116.0,121.05,126.27,131.66,137.23,142.97,148.9,155.02,161.33,167.83,174.54,181.44,188.56,195.89,203.43,211.19,219.18,227.39,235.84,244.52,253.44,262.61,272.03,281.7,291.62,301.81,312.27,323.0,334.0,345.28,356.85,368.7,380.85,393.29,406.04,419.09,432.45,446.13,460.13,474.46,489.11,504.1,519.43,535.1,551.12,567.49,584.22,601.31,618.77,636.6,654.81,673.4,692.38,711.75,731.51,751.68,772.25,793.24,814.64,836.46,858.71,881.39,904.51,928.07,952.07,976.53,1001.45,1026.83,1052.68,1079.0,1105.79,1133.08,1160.85,1189.12,1217.88,1247.16,1276.94,1307.24,1338.07,1369.42,1401.31,1433.73,1466.71,1500.23,1534.31,1568.96,1604.18,1639.97,1676.34,1713.3,1750.86,1789.02,1827.79,1867.17,1907.17,1947.8,1989.07,2030.98,2073.54,2116.75,2160.63,2205.18,2250.42,2296.34,2342.95,2390.27,2438.3,2487.06,2536.54,2586.76]},"R600a":{"n":"R-600a (isobutano)","d":"hidrocarboneto puro","c":"A3","t0":-30,"v":[46.62,48.82,51.09,53.45,55.9,58.43,61.05,63.76,66.57,69.47,72.48,75.58,78.79,82.1,85.52,89.05,92.7,96.46,100.33,104.33,108.45,112.69,117.07,121.57,126.21,130.98,135.89,140.94,146.13,151.47,156.96,162.6,168.39,174.34,180.45,186.72,193.16,199.76,206.54,213.49,220.61,227.92,235.41,243.08,250.94,258.99,267.24,275.68,284.32,293.17,302.22,311.48,320.95,330.64,340.54,350.67,361.02,371.6,382.4,393.45,404.72,416.24,428.0,440.01,452.26,464.77,477.53,490.55,503.84,517.39,531.21,545.3,559.66,574.31,589.23,604.45,619.95,635.74,651.82,668.21,684.9,701.89,719.19,736.81,754.74,772.99,791.56,810.47,829.7,849.26,869.16,889.4,909.99,930.93,952.21,973.86,995.86,1018.22,1040.96,1064.06,1087.54]},"R717":{"n":"R-717 (amônia)","d":"amônia pura","c":"B2L","t0":-50,"v":[40.78,43.25,45.85,48.58,51.43,54.43,57.57,60.85,64.29,67.88,71.63,75.56,79.65,83.93,88.39,93.04,97.89,102.94,108.2,113.68,119.38,125.3,131.46,137.86,144.51,151.42,158.59,166.03,173.74,181.74,190.03,198.61,207.51,216.72,226.25,236.11,246.31,256.85,267.75,279.01,290.64,302.65,315.05,327.84,341.04,354.66,368.69,383.16,398.07,413.43,429.25,445.54,462.3,479.55,497.3,515.56,534.33,553.63,573.47,593.85,614.79,636.3,658.38,681.05,704.31,728.19,752.68,777.8,803.56,829.97,857.04,884.78,913.21,942.33,972.15,1002.69,1033.96,1065.97,1098.73,1132.25,1166.54,1201.61,1237.48,1274.16,1311.66,1349.99,1389.17,1429.19,1470.09,1511.87,1554.53,1598.1,1642.59,1688.01,1734.36,1781.67,1829.95,1879.21,1929.45,1980.7,2032.97,2086.27,2140.61,2196.01,2252.48,2310.03,2368.68,2428.43,2489.31,2551.33,2614.49]},"R1234yf":{"n":"R-1234yf","d":"HFO puro","c":"A2L","t0":-50,"v":[37.23,39.29,41.43,43.67,46.01,48.44,50.98,53.62,56.36,59.22,62.2,65.29,68.5,71.83,75.3,78.89,82.62,86.48,90.49,94.64,98.93,103.38,107.99,112.75,117.67,122.77,128.03,133.47,139.08,144.88,150.86,157.03,163.39,169.96,176.72,183.69,190.88,198.27,205.88,213.72,221.79,230.08,238.61,247.38,256.4,265.66,275.18,284.96,295.0,305.3,315.88,326.73,337.87,349.29,361.0,373.01,385.31,397.92,410.84,424.08,437.63,451.51,465.72,480.26,495.14,510.36,525.94,541.87,558.16,574.81,591.84,609.24,627.02,645.18,663.74,682.7,702.05,721.82,742.0,762.6,783.62,805.07,826.96,849.29,872.07,895.3,918.99,943.15,967.78,992.88,1018.47,1044.55,1071.13,1098.2,1125.79,1153.89,1182.51,1211.66,1241.35,1271.57,1302.35,1333.68,1365.57,1398.03,1431.07,1464.7,1498.91,1533.72,1569.14,1605.18,1641.83,1679.12,1717.04,1755.61,1794.84,1834.73,1875.29,1916.53,1958.47,2001.11,2044.45]},"R1234ze":{"n":"R-1234ze(E)","d":"HFO puro","c":"A2L","t0":-40,"v":[36.75,38.75,40.85,43.03,45.31,47.68,50.16,52.73,55.41,58.2,61.09,64.11,67.23,70.48,73.86,77.35,80.98,84.75,88.65,92.69,96.87,101.2,105.69,110.32,115.12,120.08,125.2,130.5,135.96,141.61,147.44,153.45,159.65,166.04,172.63,179.42,186.42,193.63,201.05,208.69,216.55,224.64,232.96,241.51,250.31,259.34,268.63,278.17,287.97,298.03,308.36,318.96,329.83,340.99,352.43,364.16,376.19,388.51,401.15,414.09,427.34,440.92,454.82,469.05,483.62,498.52,513.77,529.37,545.33,561.64,578.33,595.38,612.81,630.62,648.82,667.41,686.4,705.79,725.6,745.81,766.45,787.52,809.01,830.94,853.32,876.15,899.43,923.17,947.38,972.06,997.22,1022.87,1049.01,1075.64,1102.78,1130.43,1158.6,1187.29,1216.51,1246.27,1276.57,1307.42,1338.82,1370.79,1403.34,1436.45,1470.16,1504.45,1539.35,1574.85,1610.97]},"R123":{"n":"R-123","d":"HCFC puro, baixa pressão (chillers centrífugos)","c":"B1","t0":-10,"v":[20.25,21.28,22.35,23.47,24.64,25.85,27.11,28.41,29.77,31.18,32.65,34.16,35.74,37.37,39.07,40.82,42.64,44.52,46.47,48.48,50.57,52.72,54.95,57.25,59.63,62.09,64.63,67.25,69.95,72.74,75.61,78.57,81.63,84.78,88.02,91.36,94.8,98.33,101.98,105.72,109.58,113.54,117.62,121.8,126.11,130.53,135.07,139.73,144.52,149.43,154.47,159.64,164.95,170.39,175.97,181.69,187.55,193.55,199.71,206.01,212.46,219.07,225.84,232.76,239.85,247.09,254.51,262.09,269.85,277.78,285.89,294.17,302.64,311.29,320.13,329.16,338.38,347.79,357.4,367.21,377.22,387.44,397.87,408.5,419.36,430.42,441.71,453.21,464.94,476.9,489.09]}};
+var ORD=["R410A","R32","R134a","R22","R407C","R404A","R507A","R125","R290","R600a","R717","R1234yf","R1234ze","R123"];
+function lab(u,r){return US[u]+(r==="g"?" (man.)":" (abs.)")}
+function fd(n,u){var d={psi:1,bar:2,kgf:2,kpa:1,mpa:3}[u],s=n.toFixed(d);if(Number(s)===0)s=(0).toFixed(d);return s.replace(".",",")}
+function fm1(n){var s=n.toFixed(1);if(Number(s)===0)s="0.0";return s.replace(".",",")}
+function ipt(a,t0,T){var n=a.length,x=T-t0;if(x<0||x>n-1)return null;var i=Math.min(Math.floor(x),n-2),f=x-i;return Math.exp(Math.log(a[i])+(Math.log(a[i+1])-Math.log(a[i]))*f)}
+function itp(a,t0,P){var n=a.length;if(P<a[0]||P>a[n-1])return null;var i=0;while(i<n-2&&P>a[i+1])i++;var f=(Math.log(P)-Math.log(a[i]))/(Math.log(a[i+1])-Math.log(a[i]));return t0+i+f}
+function sgn(id){var e=$(id),s=e.value.trim();e.value=s.charAt(0)==="-"?s.slice(1):"-"+s}
+function ptc(src){var k=$("pt-f").value,d=RF[k],u=$("pt-u").value,r=$("pt-r").value,n=d.v.length,t1=d.t0+n-1,two=!!d.l;
+if(!src||src==="pt-f"||src==="pt-u"||src==="pt-r"){
+$("pt-d").textContent=d.n+" — "+d.d+". Classe de segurança ASHRAE: "+d.c+"."+(k==="R22"||k==="R123"?" HCFC em eliminação gradual (Protocolo de Montreal).":"")+" Faixa da tabela: "+d.t0+" a "+t1+" °C.";
+$("pt-pu").textContent=lab(u,r);$("pt-cu").textContent=lab(u,r);
+$("pt-tb").innerHTML='<thead><tr><th>°C</th><th>'+(two?"Vapor":"Pressão")+'</th>'+(two?'<th>Líquido</th>':'')+'</tr></thead><tbody>'+d.v.map(function(p,i){var T=d.t0+i;return '<tr data-t="'+T+'"><th>'+T+'</th><td>'+fd(conv(p,"kpa","a",u,r),u)+'</td>'+(two?'<td>'+fd(conv(d.l[i],"kpa","a",u,r),u)+'</td>':'')+'</tr>'}).join("")+'</tbody>'}
+var T=pv($("pt-t").value);
+if(T===null)$("pt-o1").textContent="Digite uma temperatura";
+else if(T<d.t0||T>t1)$("pt-o1").textContent="Fora da faixa da tabela ("+d.t0+" a "+t1+" °C)";
+else{var a=conv(ipt(d.v,d.t0,T),"kpa","a",u,r),s=two?"Vapor (orvalho): "+fd(a,u)+" "+lab(u,r)+"\nLíquido (bolha): "+fd(conv(ipt(d.l,d.t0,T),"kpa","a",u,r),u)+" "+lab(u,r):fd(a,u)+" "+lab(u,r);$("pt-o1").textContent=s}
+$("pt-tb").querySelectorAll("tbody tr").forEach(function(x){x.className=""});
+if(T!==null&&T>=d.t0&&T<=t1){var rw=$("pt-tb").querySelector('tbody tr[data-t="'+Math.round(T)+'"]');if(rw)rw.className="on"}
+var P=pv($("pt-p").value);
+if(P===null)$("pt-o2").textContent="Digite uma pressão";
+else{var pk=conv(P,u,r,"kpa","a"),tv=pk>0?itp(d.v,d.t0,pk):null;
+if(tv===null)$("pt-o2").textContent="Fora da faixa da tabela";
+else{var s2="Temperatura de saturação: "+fm1(tv)+" °C";if(two){var tl=itp(d.l,d.t0,pk);if(tl!==null)s2="Vapor (orvalho): "+fm1(tv)+" °C\nLíquido (bolha): "+fm1(tl)+" °C"}$("pt-o2").textContent=s2}}}
+document.addEventListener("click",function(e){var t=e.target;if(!t.closest)return;
+if(t.closest("#pt-sg")){sgn("pt-t");ptc("pt-t");return}
+if(t.closest("#pt-sp")){sgn("pt-p");ptc("pt-p");return}
+var r=t.closest("#pt-tb tbody tr");if(r){$("pt-t").value=r.dataset.t;ptc("pt-t")}});
+document.addEventListener("input",function(e){if(e.target.closest&&e.target.closest("#v-ptf"))ptc(e.target.id)});
+(function(){$("pt-f").innerHTML=ORD.map(function(k){return '<option value="'+k+'">'+RF[k].n+'</option>'}).join("");ptc()})();
+(function(){function wp(A,ph,k){var d="M0 200L0 "+(100+A*Math.sin(ph)).toFixed(1);for(var x=20;x<=2880;x+=20)d+="L"+x+" "+(100+A*Math.sin(ph+2*Math.PI*k*x/1440)).toFixed(1);return d+"L2880 200Z"}
+var h='<i class="bl b1"></i><i class="bl b2"></i><i class="bl b3"></i>';
+[[22,0,1,"w1"],[16,1.7,2,"w2"],[28,3.4,1,"w3"]].forEach(function(w){h+='<svg class="wv '+w[3]+'" viewBox="0 0 2880 200" preserveAspectRatio="none"><path d="'+wp(w[0],w[1],w[2])+'"/></svg>'});
+[[-24,32,100,46,34,8,-6],[66,2,44,38,28,-6,9],[52,66,24,30,22,7,-8],[8,4,13,26,20,5,6],[74,52,36,42,32,-9,-5]].forEach(function(b){h+='<i class="bb" style="left:'+b[0]+'%;top:'+b[1]+'%;--s:'+b[2]+'vmin;--d:'+b[3]+'s;--m:'+b[4]+'s;--x:'+b[5]+'vmin;--y:'+b[6]+'vmin"></i>'});
+})();
+function hud(){try{var t=0,a=0,ys=0,no=0,h="";ALL().forEach(function(s,si){var st=0,sa=0;s[1].forEach(function(g){g.i.forEach(function(it){st++;var c=S.c[si+"_"+it.n];if(c&&c.v){sa++;if(c.v==="s")ys++;else no++}})});t+=st;a+=sa;h+='<button class="tl'+(st&&sa===st?" ok":"")+'" data-sec="'+si+'"><span class="ti">'+(si<9?"0":"")+(si+1)+'</span><b>'+s[0]+'</b><i><u style="width:'+(st?Math.round(sa/st*100):0)+'%"></u></i><small>'+sa+' / '+st+'</small></button>'});
+h+='<button class="tl tk" data-go="conv"><span class="ti">⇄</span><b>Conversor de pressões</b><small>Ferramenta</small></button><button class="tl tk" data-go="ptf"><span class="ti">P×T</span><b>Tabela de refrigerantes</b><small>Ferramenta</small></button>';
+$("md").innerHTML=h;var p=t?Math.round(a/t*100):0;$("rv").style.strokeDashoffset=100-p;$("rp2").textContent=p+"%";$("ns").textContent=ys;$("nn").textContent=no;$("np").textContent=t-a;var q=$("ckn");if(q)q.textContent="("+a+"/"+t+")";
+$("hh").textContent=((S.h.equip||"Chiller")+" "+(S.h.chiller||"")).trim();$("hs").textContent=[S.h.cliente,S.h.tipo].filter(Boolean).join(" · ")}catch(e){}}
+var _pr=prog;prog=function(){_pr();hud()};
+document.addEventListener("input",function(){hud()});
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-sec]");if(!b)return;var o=$("ck").firstElementChild;if(!o)return;o.open=true;var d=o.querySelectorAll(":scope>details")[+b.dataset.sec];if(d){d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"})}});
+function clk(){var d=new Date();$("hq").textContent=d.toLocaleDateString("pt-BR")+" · "+d.toLocaleTimeString("pt-BR")}
+clk();setInterval(clk,1000);hud();
+var _go=go;go=function(v){_go(v);if(v==="hist"&&DB)loadHist()};
+document.addEventListener("pointermove",function(e){var c=e.target.closest&&e.target.closest("#v-rel>details:not(#hero),#ck>details,#pp>details,#rd>details,.card");if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px")});
+document.addEventListener("pointerdown",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||b.id==="mn")return;var r=b.getBoundingClientRect(),s=document.createElement("span");s.className="rp";s.style.left=(e.clientX-r.left)+"px";s.style.top=(e.clientY-r.top)+"px";b.appendChild(s);setTimeout(function(){s.remove()},650);try{if(navigator.vibrate)navigator.vibrate(8)}catch(x){}});
+(function(){try{var sa=navigator.standalone||matchMedia("(display-mode: standalone)").matches;if(sa)return;if(localStorage.getItem("ins-off"))return}catch(e){}
+var ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),el=$("ins"),h="",dp=null;
+function show(){el.innerHTML=h+'<br><button id="ins-x">Entendi, ocultar</button>'+(dp?'<button class="pri" id="ins-i">Instalar app</button>':"");el.hidden=false}
+if(location.protocol==="file:"||/(^|\.)github\.com$|githubusercontent\.com$/.test(location.hostname)){h="<b>Esta não é a forma de instalar.</b> Arquivos abertos direto do computador ou do GitHub não viram app. Ative o <b>GitHub Pages</b> no repositório e abra o endereço <b>https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/</b> no Safari.";show()}
+else if(ios){h=/CriOS|FxiOS|EdgiOS/.test(ua)?"<b>Abra este endereço no Safari</b> para instalar: Compartilhar (quadrado com seta) &gt; <b>Adicionar à Tela de Início</b>.":"<b>Instalar no iPhone:</b> toque em <b>Compartilhar</b> (quadrado com seta, na barra de baixo) &gt; <b>Adicionar à Tela de Início</b> &gt; <b>Adicionar</b>.";show()}
+else{window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;h="<b>Dá para instalar este app</b> no seu aparelho.";show()})}
+document.addEventListener("click",function(e){var t=e.target;if(t.id==="ins-x"){el.hidden=true;try{localStorage.setItem("ins-off","1")}catch(x){}}if(t.id==="ins-i"&&dp){dp.prompt();dp=null;el.hidden=true}})})();
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>

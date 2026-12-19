@@ -1,0 +1,22 @@
+RELATÓRIO DE MANUTENÇÃO – CHILLER (app instalável)
+
+COMO COLOCAR NO AR (grátis)
+Opção A – Netlify (mais simples)
+1. Descompacte este zip.
+2. Abra app.netlify.com/drop, crie a conta e arraste a PASTA descompactada.
+3. O Netlify gera um endereço https://... Envie esse endereço para quem for usar.
+
+Opção B – GitHub Pages
+1. Crie um repositório público no GitHub e envie todos os arquivos desta pasta.
+2. Em Settings > Pages, escolha a branch principal e a pasta raiz.
+3. O endereço aparece na mesma tela.
+
+COMO INSTALAR NO APARELHO
+- Android (Chrome): abrir o endereço > menu (3 pontos) > Instalar app.
+- iPhone (Safari): abrir o endereço > Compartilhar > Adicionar à Tela de Início.
+- Computador (Chrome/Edge): ícone de instalar na barra de endereço.
+
+OBSERVAÇÕES
+- Depois do primeiro acesso, o app abre sem internet.
+- Os relatórios salvos ficam guardados no próprio aparelho (não sincronizam entre aparelhos).
+- Para atualizar o app, troque os arquivos no mesmo endereço; ele atualiza quando houver internet.
